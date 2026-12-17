@@ -69,6 +69,13 @@ file in DIRECTORY-VARIABLE, and the update delay is zero."
       (insert-file-contents file)
       (buffer-string))))
 
+(defun story-mapping-tests--file-bytes (file)
+  "Return the bytes of FILE."
+  (with-temp-buffer
+    (set-buffer-multibyte nil)
+    (insert-file-contents-literally file)
+    (buffer-string)))
+
 ;;; Opening the preview
 
 (ert-deftest story-mapping-rejects-file-that-is-not-markdown ()
@@ -419,6 +426,23 @@ the commands only record their calls."
       (ert-simulate-keys (vconcat (kbd "RET") "y" (kbd "RET"))
         (call-interactively #'story-mapping-export-svg))
       (should (string-prefix-p "<svg" (story-mapping-tests--file-text file))))))
+
+(ert-deftest story-mapping-export-png-writes-the-image-at-the-zoom ()
+  "PNGの出力は、指定の倍率の画像を指定のファイルへ書く。"
+  (story-mapping-tests--with-source (dir "map.md" "- 活動A\n")
+    (let ((file (expand-file-name "out.png" dir)))
+      (story-mapping-export-png file 200)
+      (should (= (story-mapping-tests--png-width (story-mapping-tests--file-bytes file))
+                 (* 2 (story-mapping-tests--png-width
+                       (story-mapping-tests--direct-png "- 活動A\n"))))))))
+
+(ert-deftest story-mapping-export-png-default-is-next-to-the-markdown-file-at-100 ()
+  "PNGの保存先と倍率を聞かれてRETを押すと、`.md'の隣の同名の`.png'へ100%で出力する。"
+  (story-mapping-tests--with-source (dir "map.md" "- A\n")
+    (ert-simulate-keys (vconcat (kbd "RET") (kbd "RET"))
+      (call-interactively #'story-mapping-export-png))
+    (should (equal (story-mapping-tests--file-bytes (expand-file-name "map.png" dir))
+                   (story-mapping-tests--direct-png "- A\n")))))
 
 (ert-deftest story-mapping-export-rejects-file-that-is-not-markdown ()
   "`.md'でないファイルでは、SVGの出力もエラーになる。"

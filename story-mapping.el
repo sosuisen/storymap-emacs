@@ -14,7 +14,8 @@
 ;; outline of the current buffer as a user story map.  The panel follows
 ;; your edits.
 ;;
-;; `M-x story-mapping-export-svg' saves the map as an SVG file.
+;; `M-x story-mapping-export-svg' saves the map as an SVG file, and
+;; `M-x story-mapping-export-png' saves it as a PNG file.
 ;;
 ;; The Rust program `story-mapping-render' draws the map.  Build it with
 ;; `cargo build --release' in the directory of this file, or install it
@@ -391,16 +392,18 @@ scroll further."
                         (window-width . ,story-mapping-window-width)))
       (story-mapping--render source))))
 
-(defun story-mapping--svg-file-name (markdown-file)
-  "Return the name of the SVG file next to MARKDOWN-FILE."
-  (concat (file-name-sans-extension markdown-file) ".svg"))
-
-(defun story-mapping--read-svg-file (default)
-  "Ask where to save the SVG file, and return the file name.
-Pressing RET selects DEFAULT.  Ask before replacing an existing file."
-  (let* ((default-name (file-name-nondirectory default))
+(defun story-mapping--read-export-file (extension)
+  "Ask where to save the image file with EXTENSION, and return the file name.
+Pressing RET selects the file with the same name next to the Markdown
+file.  Ask before replacing an existing file."
+  (let* ((source (story-mapping--source-buffer))
+         (default (progn
+                    (story-mapping--check-markdown-file source)
+                    (concat (file-name-sans-extension (buffer-file-name source))
+                            "." extension)))
+         (default-name (file-name-nondirectory default))
          (answer (read-file-name
-                  (format-prompt "Export SVG to" default-name)
+                  (format-prompt "Export %s to" default-name (upcase extension))
                   (file-name-directory default) default))
          (file (if (file-directory-p answer)
                    (expand-file-name default-name answer)
@@ -415,22 +418,36 @@ Pressing RET selects DEFAULT.  Ask before replacing an existing file."
   "Save the story map of the current Markdown buffer to the SVG FILE.
 Interactively, ask for the file.  The default is the file with the same
 name next to the Markdown file.  Also usable in the preview panel."
-  (interactive
-   (let ((source (story-mapping--source-buffer)))
-     (story-mapping--check-markdown-file source)
-     (list (story-mapping--read-svg-file
-            (story-mapping--svg-file-name (buffer-file-name source))))))
+  (interactive (list (story-mapping--read-export-file "svg")))
+  (story-mapping--export file '("svg")))
+
+;;;###autoload
+(defun story-mapping-export-png (file zoom)
+  "Save the story map of the current Markdown buffer to the PNG FILE.
+ZOOM is the zoom level in percent.  At 100%, the image has the size of
+the preview at 100%.  Interactively, ask for the file and the zoom.  The
+default file is the one with the same name next to the Markdown file,
+and the default zoom is 100%.  Also usable in the preview panel."
+  (interactive (list (story-mapping--read-export-file "png")
+                     (read-number "Zoom (%): " 100)))
+  (story-mapping--export file (story-mapping--png-arguments zoom)))
+
+(defun story-mapping--export (file arguments)
+  "Run the render program with ARGUMENTS, and save its output to FILE."
   (let ((outline (story-mapping--outline (story-mapping--source-buffer)))
         (program (story-mapping--program))
         ;; The file of the buffer may be on a remote host, and the program is local
         (default-directory story-mapping--directory)
-        (coding-system-for-read 'utf-8-unix)
+        (coding-system-for-read 'binary)
         (coding-system-for-write 'utf-8-unix))
     (with-temp-buffer
+      (set-buffer-multibyte nil)
       ;; Standard error goes to this buffer too.  See `story-mapping--start-process'.
-      (unless (eql 0 (call-process-region outline nil program nil t nil "svg"))
-        (error "story-mapping: %s" (string-trim (buffer-string))))
-      (write-region nil nil file))))
+      (unless (eql 0 (apply #'call-process-region outline nil program nil t nil arguments))
+        (error "story-mapping: %s"
+               (string-trim (decode-coding-string (buffer-string) 'utf-8))))
+      (let ((coding-system-for-write 'binary))
+        (write-region nil nil file)))))
 
 (provide 'story-mapping)
 
