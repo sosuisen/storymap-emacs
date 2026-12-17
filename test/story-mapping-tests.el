@@ -436,6 +436,14 @@ the commands only record their calls."
                  (* 2 (story-mapping-tests--png-width
                        (story-mapping-tests--direct-png "- 活動A\n"))))))))
 
+(ert-deftest story-mapping-export-png-default-is-next-to-the-markdown-file-at-100 ()
+  "PNGの保存先と倍率を聞かれてRETを押すと、`.md'の隣の同名の`.png'へ100%で出力する。"
+  (story-mapping-tests--with-source (dir "map.md" "- A\n")
+    (ert-simulate-keys (vconcat (kbd "RET") (kbd "RET"))
+      (call-interactively #'story-mapping-export-png))
+    (should (equal (story-mapping-tests--file-bytes (expand-file-name "map.png" dir))
+                   (story-mapping-tests--direct-png "- A\n")))))
+
 (ert-deftest story-mapping-export-rejects-file-that-is-not-markdown ()
   "`.md'でないファイルでは、SVGの出力もエラーになる。"
   (story-mapping-tests--with-source (dir "note.txt" "- A\n")
