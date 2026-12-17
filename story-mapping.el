@@ -420,31 +420,27 @@ name next to the Markdown file.  Also usable in the preview panel."
      (story-mapping--check-markdown-file source)
      (list (story-mapping--read-svg-file
             (story-mapping--svg-file-name (buffer-file-name source))))))
-  (let ((outline (story-mapping--outline (story-mapping--source-buffer)))
-        (program (story-mapping--program))
-        ;; The file of the buffer may be on a remote host, and the program is local
-        (default-directory story-mapping--directory)
-        (coding-system-for-read 'utf-8-unix)
-        (coding-system-for-write 'utf-8-unix))
-    (with-temp-buffer
-      ;; Standard error goes to this buffer too.  See `story-mapping--start-process'.
-      (unless (eql 0 (call-process-region outline nil program nil t nil "svg"))
-        (error "story-mapping: %s" (string-trim (buffer-string))))
-      (write-region nil nil file))))
+  (story-mapping--export file '("svg")))
 
 (defun story-mapping-export-png (file zoom)
   "Save the story map of the current Markdown buffer to the PNG FILE.
 ZOOM is the zoom level in percent."
+  (story-mapping--export file (story-mapping--png-arguments zoom)))
+
+(defun story-mapping--export (file arguments)
+  "Run the render program with ARGUMENTS, and save its output to FILE."
   (let ((outline (story-mapping--outline (story-mapping--source-buffer)))
         (program (story-mapping--program))
+        ;; The file of the buffer may be on a remote host, and the program is local
         (default-directory story-mapping--directory)
         (coding-system-for-read 'binary)
         (coding-system-for-write 'utf-8-unix))
     (with-temp-buffer
       (set-buffer-multibyte nil)
-      (unless (eql 0 (apply #'call-process-region outline nil program nil t nil
-                            (story-mapping--png-arguments zoom)))
-        (error "story-mapping: %s" (string-trim (buffer-string))))
+      ;; Standard error goes to this buffer too.  See `story-mapping--start-process'.
+      (unless (eql 0 (apply #'call-process-region outline nil program nil t nil arguments))
+        (error "story-mapping: %s"
+               (string-trim (decode-coding-string (buffer-string) 'utf-8))))
       (let ((coding-system-for-write 'binary))
         (write-region nil nil file)))))
 
