@@ -40,6 +40,7 @@ Add the package to your init file:
 (add-to-list 'load-path "/path/to/story-mapping")
 (autoload 'story-mapping "story-mapping" nil t)
 (autoload 'story-mapping-export-svg "story-mapping" nil t)
+(autoload 'story-mapping-export-png "story-mapping" nil t)
 ```
 
 ### Install into ~/.emacs.d
@@ -57,6 +58,7 @@ Add both folders to your init file:
 (add-to-list 'exec-path (expand-file-name "bin" user-emacs-directory))
 (autoload 'story-mapping "story-mapping" nil t)
 (autoload 'story-mapping-export-svg "story-mapping" nil t)
+(autoload 'story-mapping-export-png "story-mapping" nil t)
 ```
 
 ## Usage
@@ -67,6 +69,7 @@ Open a `.md` file, and run one of these commands.
 |---|---|
 | `M-x story-mapping` | Opens a panel on the right that shows the map. The panel follows your edits, also before you save. |
 | `M-x story-mapping-export-svg` | Saves the map as an SVG file. Press `RET` to use the default, which is the file with the same name next to the `.md` file. |
+| `M-x story-mapping-export-png` | Saves the map as a PNG file. It also asks for the zoom level in percent. Press `RET` to use the defaults: the file with the same name next to the `.md` file, and 100%. |
 
 Use these keys in the panel.
 

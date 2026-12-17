@@ -40,6 +40,7 @@ cargo build --release
 (add-to-list 'load-path "/path/to/story-mapping")
 (autoload 'story-mapping "story-mapping" nil t)
 (autoload 'story-mapping-export-svg "story-mapping" nil t)
+(autoload 'story-mapping-export-png "story-mapping" nil t)
 ```
 
 ### ~/.emacs.dにインストールする
@@ -57,6 +58,7 @@ cargo build --release
 (add-to-list 'exec-path (expand-file-name "bin" user-emacs-directory))
 (autoload 'story-mapping "story-mapping" nil t)
 (autoload 'story-mapping-export-svg "story-mapping" nil t)
+(autoload 'story-mapping-export-png "story-mapping" nil t)
 ```
 
 ## 使い方
@@ -67,6 +69,7 @@ cargo build --release
 |---|---|
 | `M-x story-mapping` | 右にパネルを開き、マップを表示します。編集に追従します。保存前の内容も反映します。 |
 | `M-x story-mapping-export-svg` | マップをSVGファイルに保存します。`RET`を押すだけで、`.md`の隣の同名の`.svg`に保存します。 |
+| `M-x story-mapping-export-png` | マップをPNGファイルに保存します。倍率（%）も聞きます。`RET`を押すだけで、`.md`の隣の同名の`.png`に100%で保存します。 |
 
 パネルでは次のキーを使えます。
 

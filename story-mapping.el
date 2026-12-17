@@ -14,7 +14,8 @@
 ;; outline of the current buffer as a user story map.  The panel follows
 ;; your edits.
 ;;
-;; `M-x story-mapping-export-svg' saves the map as an SVG file.
+;; `M-x story-mapping-export-svg' saves the map as an SVG file, and
+;; `M-x story-mapping-export-png' saves it as a PNG file.
 ;;
 ;; The Rust program `story-mapping-render' draws the map.  Build it with
 ;; `cargo build --release' in the directory of this file, or install it
