@@ -425,6 +425,12 @@ name next to the Markdown file.  Also usable in the preview panel."
 (defun story-mapping-export-png (file zoom)
   "Save the story map of the current Markdown buffer to the PNG FILE.
 ZOOM is the zoom level in percent."
+  (interactive
+   (let ((source (story-mapping--source-buffer)))
+     (story-mapping--check-markdown-file source)
+     (list (story-mapping--read-svg-file
+            (concat (file-name-sans-extension (buffer-file-name source)) ".png"))
+           (read-number "Zoom (%): " 100))))
   (story-mapping--export file (story-mapping--png-arguments zoom)))
 
 (defun story-mapping--export (file arguments)
