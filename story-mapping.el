@@ -432,6 +432,22 @@ name next to the Markdown file.  Also usable in the preview panel."
         (error "story-mapping: %s" (string-trim (buffer-string))))
       (write-region nil nil file))))
 
+(defun story-mapping-export-png (file zoom)
+  "Save the story map of the current Markdown buffer to the PNG FILE.
+ZOOM is the zoom level in percent."
+  (let ((outline (story-mapping--outline (story-mapping--source-buffer)))
+        (program (story-mapping--program))
+        (default-directory story-mapping--directory)
+        (coding-system-for-read 'binary)
+        (coding-system-for-write 'utf-8-unix))
+    (with-temp-buffer
+      (set-buffer-multibyte nil)
+      (unless (eql 0 (apply #'call-process-region outline nil program nil t nil
+                            (story-mapping--png-arguments zoom)))
+        (error "story-mapping: %s" (string-trim (buffer-string))))
+      (let ((coding-system-for-write 'binary))
+        (write-region nil nil file)))))
+
 (provide 'story-mapping)
 
 ;;; story-mapping.el ends here
