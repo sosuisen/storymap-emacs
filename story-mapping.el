@@ -391,16 +391,18 @@ scroll further."
                         (window-width . ,story-mapping-window-width)))
       (story-mapping--render source))))
 
-(defun story-mapping--svg-file-name (markdown-file)
-  "Return the name of the SVG file next to MARKDOWN-FILE."
-  (concat (file-name-sans-extension markdown-file) ".svg"))
-
-(defun story-mapping--read-svg-file (default)
-  "Ask where to save the SVG file, and return the file name.
-Pressing RET selects DEFAULT.  Ask before replacing an existing file."
-  (let* ((default-name (file-name-nondirectory default))
+(defun story-mapping--read-export-file (extension)
+  "Ask where to save the image file with EXTENSION, and return the file name.
+Pressing RET selects the file with the same name next to the Markdown
+file.  Ask before replacing an existing file."
+  (let* ((source (story-mapping--source-buffer))
+         (default (progn
+                    (story-mapping--check-markdown-file source)
+                    (concat (file-name-sans-extension (buffer-file-name source))
+                            "." extension)))
+         (default-name (file-name-nondirectory default))
          (answer (read-file-name
-                  (format-prompt "Export SVG to" default-name)
+                  (format-prompt "Export %s to" default-name (upcase extension))
                   (file-name-directory default) default))
          (file (if (file-directory-p answer)
                    (expand-file-name default-name answer)
@@ -415,22 +417,18 @@ Pressing RET selects DEFAULT.  Ask before replacing an existing file."
   "Save the story map of the current Markdown buffer to the SVG FILE.
 Interactively, ask for the file.  The default is the file with the same
 name next to the Markdown file.  Also usable in the preview panel."
-  (interactive
-   (let ((source (story-mapping--source-buffer)))
-     (story-mapping--check-markdown-file source)
-     (list (story-mapping--read-svg-file
-            (story-mapping--svg-file-name (buffer-file-name source))))))
+  (interactive (list (story-mapping--read-export-file "svg")))
   (story-mapping--export file '("svg")))
 
+;;;###autoload
 (defun story-mapping-export-png (file zoom)
   "Save the story map of the current Markdown buffer to the PNG FILE.
-ZOOM is the zoom level in percent."
-  (interactive
-   (let ((source (story-mapping--source-buffer)))
-     (story-mapping--check-markdown-file source)
-     (list (story-mapping--read-svg-file
-            (concat (file-name-sans-extension (buffer-file-name source)) ".png"))
-           (read-number "Zoom (%): " 100))))
+ZOOM is the zoom level in percent.  At 100%, the image has the size of
+the preview at 100%.  Interactively, ask for the file and the zoom.  The
+default file is the one with the same name next to the Markdown file,
+and the default zoom is 100%.  Also usable in the preview panel."
+  (interactive (list (story-mapping--read-export-file "png")
+                     (read-number "Zoom (%): " 100)))
   (story-mapping--export file (story-mapping--png-arguments zoom)))
 
 (defun story-mapping--export (file arguments)
